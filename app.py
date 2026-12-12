@@ -190,12 +190,13 @@ def ngos():
     conn = sqlite3.connect("food.db")
 
     cursor = conn.execute("""
-        SELECT ngo_name,
-               contact_person,
-               email,
-               phone,
-               location
-        FROM ngos
+        SELECT id,
+       ngo_name,
+       contact_person,
+       email,
+       phone,
+       location
+FROM ngos
     """)
 
     ngos = cursor.fetchall()
@@ -203,8 +204,20 @@ def ngos():
     conn.close()
 
     return render_template("ngos.html", ngos=ngos)
+@app.route("/delete_ngo/<int:id>")
+def delete_ngo(id):
 
+    conn = sqlite3.connect("food.db")
 
+    conn.execute(
+        "DELETE FROM ngos WHERE id = ?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/ngos")
 if __name__ == "__main__":
     create_database()
     app.run(debug=True)

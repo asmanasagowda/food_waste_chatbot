@@ -2,12 +2,46 @@
 <html>
 <head>
     <title>Registered NGOs</title>
+
+    <style>
+        body{
+            font-family: Arial;
+            text-align:center;
+            background:#f2f2f2;
+        }
+
+        table{
+            width:90%;
+            margin:auto;
+            border-collapse:collapse;
+            background:white;
+        }
+
+        th,td{
+            border:1px solid #ccc;
+            padding:10px;
+        }
+
+        th{
+            background:green;
+            color:white;
+        }
+
+        .delete-btn{
+            background:red;
+            color:white;
+            padding:5px 10px;
+            text-decoration:none;
+            border-radius:5px;
+        }
+    </style>
 </head>
+
 <body>
 
 <h1>Registered NGOs</h1>
 
-<table border="1">
+<table>
 
 <tr>
     <th>NGO Name</th>
@@ -15,15 +49,25 @@
     <th>Email</th>
     <th>Phone</th>
     <th>Location</th>
+    <th>Action</th>
 </tr>
 
 {% for ngo in ngos %}
 <tr>
-    <td>{{ ngo[0] }}</td>
     <td>{{ ngo[1] }}</td>
     <td>{{ ngo[2] }}</td>
     <td>{{ ngo[3] }}</td>
     <td>{{ ngo[4] }}</td>
+    <td>{{ ngo[5] }}</td>
+
+    <td>
+        <a
+        class="delete-btn"
+        href="/delete_ngo/{{ ngo[0] }}"
+        onclick="return confirm('Delete this NGO?')">
+        Delete
+        </a>
+    </td>
 </tr>
 {% endfor %}
 
