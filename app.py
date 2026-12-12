@@ -37,7 +37,24 @@ def create_database():
 # Home Page
 @app.route("/")
 def home():
-    return render_template("index.html")
+
+    conn = sqlite3.connect("food.db")
+
+    donation_count = conn.execute(
+        "SELECT COUNT(*) FROM donors"
+    ).fetchone()[0]
+
+    ngo_count = conn.execute(
+        "SELECT COUNT(*) FROM ngos"
+    ).fetchone()[0]
+
+    conn.close()
+
+    return render_template(
+        "index.html",
+        donation_count=donation_count,
+        ngo_count=ngo_count
+    )
 
 
 @app.route("/about")
