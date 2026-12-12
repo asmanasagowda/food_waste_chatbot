@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NGO Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            width: 350px;
+            margin: 50px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 8px 0;
+        }
+
+        button {
+            background: green;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: darkgreen;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>NGO Registration</h2>
+
+    <form action="/register_ngo" method="POST">
+
+        <input
+            type="text"
+            name="ngo_name"
+            placeholder="NGO Name"
+            required
+        >
+
+        <input
+            type="text"
+            name="contact_person"
+            placeholder="Contact Person"
+            required
+        >
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Email Address"
+            required
+        >
+
+        <input
+            type="text"
+            name="phone"
+            placeholder="Phone Number"
+            required
+        >
+
+        <input
+            type="text"
+            name="location"
+            placeholder="NGO Location"
+            required
+        >
+
+        <button type="submit">Register NGO</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

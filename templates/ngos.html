@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registered NGOs</title>
+</head>
+<body>
+
+<h1>Registered NGOs</h1>
+
+<table border="1">
+
+<tr>
+    <th>NGO Name</th>
+    <th>Contact Person</th>
+    <th>Email</th>
+    <th>Phone</th>
+    <th>Location</th>
+</tr>
+
+{% for ngo in ngos %}
+<tr>
+    <td>{{ ngo[0] }}</td>
+    <td>{{ ngo[1] }}</td>
+    <td>{{ ngo[2] }}</td>
+    <td>{{ ngo[3] }}</td>
+    <td>{{ ngo[4] }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+<br><br>
+
+<a href="/">Back To Home</a>
+
+</body>
+</html>

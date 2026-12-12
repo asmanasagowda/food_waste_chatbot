@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Available Food Donations</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf5ea;
+            text-align: center;
+        }
+
+        h1 {
+            color: green;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px;
+        }
+
+        th {
+            background: green;
+            color: white;
+        }
+
+        a {
+            color: green;
+            text-decoration: none;
+        }
+
+        input {
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background: green;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Available Food Donations</h1>
+
+<form method="GET" action="/donations">
+    <input
+        type="text"
+        name="location"
+        placeholder="Enter your location"
+    >
+    <button type="submit">Search</button>
+</form>
+
+<table>
+    <tr>
+        <th>Donor Name</th>
+        <th>Food Name</th>
+        <th>Quantity</th>
+        <th>Category</th>
+        <th>Location</th>
+    </tr>
+
+    {% for donor in donors %}
+    <tr>
+        <td>{{ donor[0] }}</td>
+        <td>{{ donor[1] }}</td>
+        <td>{{ donor[2] }}</td>
+        <td>{{ donor[3] }}</td>
+        <td>{{ donor[4] }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% if not donors %}
+<p>No food donations available.</p>
+{% endif %}
+
+<br>
+
+<a href="/">Back to Chatbot</a>
+
+</body>
+</html>

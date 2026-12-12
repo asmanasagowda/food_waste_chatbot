@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Waste Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf5ea;
+            text-align: center;
+        }
+
+        #chatbox {
+            background: white;
+            width: 500px;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        #messages {
+            height: 250px;
+            overflow-y: auto;
+            text-align: left;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        input {
+            padding: 10px;
+            width: 65%;
+        }
+
+        button {
+            padding: 10px;
+            background: green;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: darkgreen;
+        }
+
+        a {
+            color: green;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="chatbox">
+
+    <h1>Food Waste Management System</h1>
+
+    <p>
+        Connecting Food Donors with NGOs to Reduce Food Waste
+    </p>
+
+    <hr>
+
+    <a href="/">Home</a> |
+    <a href="/donor">Donate Food</a> |
+    <a href="/donations">View Donations</a> |
+    <a href="/register_ngo">Register NGO</a> |
+    <a href="/ngos">View NGOs</a> |
+    <a href="/about">About</a> |
+    <a href="/contact">Contact</a>
+
+    <hr>
+
+    <p>
+        <a href="/donor">Register as Food Donor</a>
+    </p>
+
+    <p>
+        <a href="/donations">View Food Donations</a>
+    </p>
+
+    <p>
+        <a href="/register_ngo">Register NGO</a>
+    </p>
+
+    <div id="messages">
+        <p><b>Bot:</b> Welcome! How can I help you?</p>
+    </div>
+
+    <input
+        type="text"
+        id="message"
+        placeholder="Type your message"
+    >
+
+    <button onclick="sendMessage()">Send</button>
+
+</div>
+
+<script>
+async function sendMessage() {
+
+    let input = document.getElementById("message");
+    let message = input.value;
+
+    if (!message.trim()) {
+        return;
+    }
+
+    let messages = document.getElementById("messages");
+
+    messages.innerHTML +=
+        "<p><b>You:</b> " + message + "</p>";
+
+    let response = await fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: message
+        })
+    });
+
+    let data = await response.json();
+
+    messages.innerHTML +=
+        "<p><b>Bot:</b> " + data.reply + "</p>";
+
+    input.value = "";
+
+    messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
+<hr>
+
+<p>
+    © 2026 Food Waste Management System
+</p>
+
+<p>
+    Developed by Manasa A S
+</p>
+
+</body>
+</html>

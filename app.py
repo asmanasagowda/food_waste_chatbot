@@ -1,0 +1,191 @@
+from flask import Flask, render_template, request, jsonify
+import sqlite3
+
+app = Flask(__name__)
+
+# Create Database
+def create_database():
+    conn = sqlite3.connect("food.db")
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS donors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            food TEXT,
+            quantity TEXT,
+            category TEXT,
+            location TEXT,
+            phone TEXT
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS ngos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ngo_name TEXT,
+            contact_person TEXT,
+            email TEXT,
+            phone TEXT,
+            location TEXT
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+# Home Page
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+@app.route("/contact")
+def contact():
+    return render_template("contact.html")
+
+
+# Chatbot
+@app.route("/chat", methods=["POST"])
+def chat():
+
+    message = request.json["message"].lower()
+
+    if "hello" in message or "hi" in message:
+        reply = "Hello! Welcome to Food Donation Chatbot."
+
+    elif "donate" in message:
+        reply = "You can register your food donation."
+
+    elif "ngo" in message:
+        reply = "NGOs can register and view food donations."
+
+    elif "food" in message:
+        reply = "We connect food donors with NGOs."
+
+    else:
+        reply = "Sorry, I didn't understand."
+
+    return jsonify({"reply": reply})
+
+
+# Donor Registration
+@app.route("/donor", methods=["GET", "POST"])
+def donor():
+
+    if request.method == "POST":
+
+        name = request.form["name"]
+        food = request.form["food"]
+        quantity = request.form["quantity"]
+        category = request.form["category"]
+        location = request.form["location"]
+        phone = request.form["phone"]
+
+        conn = sqlite3.connect("food.db")
+
+        conn.execute("""
+            INSERT INTO donors
+            (name, food, quantity, category, location, phone)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (name, food, quantity, category, location, phone))
+
+        conn.commit()
+        conn.close()
+
+        return """
+        <h2>Food Donation Registered Successfully!</h2>
+        <a href='/donations'>View Donations</a><br><br>
+        <a href='/'>Back to Home</a>
+        """
+
+    return render_template("donor.html")
+
+
+# Donations Page
+@app.route("/donations")
+def donations():
+
+    location = request.args.get("location", "")
+
+    conn = sqlite3.connect("food.db")
+
+    if location:
+        cursor = conn.execute("""
+            SELECT name, food, quantity, category, location
+            FROM donors
+            WHERE location LIKE ?
+        """, ('%' + location + '%',))
+    else:
+        cursor = conn.execute("""
+            SELECT name, food, quantity, category, location
+            FROM donors
+        """)
+
+    donors = cursor.fetchall()
+
+    conn.close()
+
+    return render_template("donations.html", donors=donors)
+
+
+# NGO Registration
+@app.route("/register_ngo", methods=["GET", "POST"])
+def register_ngo():
+
+    if request.method == "POST":
+
+        ngo_name = request.form["ngo_name"]
+        contact_person = request.form["contact_person"]
+        email = request.form["email"]
+        phone = request.form["phone"]
+        location = request.form["location"]
+
+        conn = sqlite3.connect("food.db")
+
+        conn.execute("""
+            INSERT INTO ngos
+            (ngo_name, contact_person, email, phone, location)
+            VALUES (?, ?, ?, ?, ?)
+        """, (ngo_name, contact_person, email, phone, location))
+
+        conn.commit()
+        conn.close()
+
+        return """
+        <h2>NGO Registered Successfully!</h2>
+        <a href='/ngos'>View Registered NGOs</a><br><br>
+        <a href='/'>Back to Home</a>
+        """
+
+    return render_template("ngo.html")
+
+
+# View Registered NGOs
+@app.route("/ngos")
+def ngos():
+
+    conn = sqlite3.connect("food.db")
+
+    cursor = conn.execute("""
+        SELECT ngo_name,
+               contact_person,
+               email,
+               phone,
+               location
+        FROM ngos
+    """)
+
+    ngos = cursor.fetchall()
+
+    conn.close()
+
+    return render_template("ngos.html", ngos=ngos)
+
+
+if __name__ == "__main__":
+    create_database()
+    app.run(debug=True)
