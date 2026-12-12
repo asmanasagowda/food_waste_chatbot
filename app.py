@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, redirect
 import sqlite3
 
 app = Flask(__name__)
@@ -43,6 +43,8 @@ def home():
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+
 @app.route("/contact")
 def contact():
     return render_template("contact.html")
@@ -105,7 +107,7 @@ def donor():
     return render_template("donor.html")
 
 
-# Donations Page
+# View Donations
 @app.route("/donations")
 def donations():
 
@@ -115,13 +117,13 @@ def donations():
 
     if location:
         cursor = conn.execute("""
-            SELECT name, food, quantity, category, location
+            SELECT id, name, food, quantity, category, location
             FROM donors
             WHERE location LIKE ?
         """, ('%' + location + '%',))
     else:
         cursor = conn.execute("""
-            SELECT name, food, quantity, category, location
+            SELECT id, name, food, quantity, category, location
             FROM donors
         """)
 
@@ -130,6 +132,23 @@ def donations():
     conn.close()
 
     return render_template("donations.html", donors=donors)
+
+
+# Delete Donation
+@app.route("/delete_donation/<int:id>")
+def delete_donation(id):
+
+    conn = sqlite3.connect("food.db")
+
+    conn.execute(
+        "DELETE FROM donors WHERE id = ?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/donations")
 
 
 # NGO Registration
@@ -164,7 +183,7 @@ def register_ngo():
     return render_template("ngo.html")
 
 
-# View Registered NGOs
+# View NGOs
 @app.route("/ngos")
 def ngos():
 
