@@ -15,7 +15,8 @@ def create_database():
             quantity TEXT,
             category TEXT,
             location TEXT,
-            phone TEXT
+            phone TEXT,
+            status TEXT DEFAULT 'Available'
         )
     """)
 
@@ -107,10 +108,10 @@ def donor():
         conn = sqlite3.connect("food.db")
 
         conn.execute("""
-            INSERT INTO donors
-            (name, food, quantity, category, location, phone)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (name, food, quantity, category, location, phone))
+        INSERT INTO donors
+        (name, food, quantity, category, location, phone, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (name, food, quantity, category, location, phone, "Available"))
 
         conn.commit()
         conn.close()
@@ -133,17 +134,16 @@ def donations():
     conn = sqlite3.connect("food.db")
 
     if location:
-        cursor = conn.execute("""
-            SELECT id, name, food, quantity, category, location
-            FROM donors
-            WHERE location LIKE ?
-        """, ('%' + location + '%',))
+     cursor = conn.execute("""
+        SELECT id, name, food, quantity, category, location, status
+        FROM donors
+        WHERE location LIKE ?
+    """, ('%' + location + '%',))
     else:
-        cursor = conn.execute("""
-            SELECT id, name, food, quantity, category, location
-            FROM donors
-        """)
-
+     cursor = conn.execute("""
+        SELECT id, name, food, quantity, category, location, status
+        FROM donors
+    """)
     donors = cursor.fetchall()
 
     conn.close()

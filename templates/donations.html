@@ -77,6 +77,7 @@
         <th>Quantity</th>
         <th>Category</th>
         <th>Location</th>
+        <th>Status</th>
         <th>Action</th>
     </tr>
 
@@ -87,8 +88,10 @@
         <td>{{ donor[3] }}</td>
         <td>{{ donor[4] }}</td>
         <td>{{ donor[5] }}</td>
+        <td>{{ donor[6] }}</td>
 
         <td>
+
             <a
                 class="delete-btn"
                 href="/delete_donation/{{ donor[0] }}"
