@@ -235,6 +235,20 @@ def delete_ngo(id):
     conn.close()
 
     return redirect("/ngos")
+@app.route("/collect_donation/<int:id>")
+def collect_donation(id):
+
+    conn = sqlite3.connect("food.db")
+
+    conn.execute(
+        "UPDATE donors SET status='Collected' WHERE id=?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/donations")
 if __name__ == "__main__":
     create_database()
     app.run(debug=True)

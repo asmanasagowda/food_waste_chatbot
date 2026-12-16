@@ -31,11 +31,6 @@
             color: white;
         }
 
-        a {
-            color: green;
-            text-decoration: none;
-        }
-
         input {
             padding: 8px;
         }
@@ -53,6 +48,15 @@
             color: white;
             padding: 5px 10px;
             border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .collect-btn {
+            background: green;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
         }
     </style>
 </head>
@@ -78,6 +82,7 @@
         <th>Category</th>
         <th>Location</th>
         <th>Status</th>
+        <th>Collect</th>
         <th>Action</th>
     </tr>
 
@@ -91,12 +96,18 @@
         <td>{{ donor[6] }}</td>
 
         <td>
+            <a
+                class="collect-btn"
+                href="/collect_donation/{{ donor[0] }}">
+                Collect
+            </a>
+        </td>
 
+        <td>
             <a
                 class="delete-btn"
                 href="/delete_donation/{{ donor[0] }}"
-                onclick="return confirm('Are you sure you want to delete this donation?')"
-            >
+                onclick="return confirm('Are you sure you want to delete this donation?')">
                 Delete
             </a>
         </td>
