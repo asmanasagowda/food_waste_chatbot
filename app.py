@@ -129,7 +129,8 @@ def donor():
 @app.route("/donations")
 def donations():
 
-    location = request.args.get("location", "")
+   location = request.args.get("location", "")
+   food = request.args.get("food", "")
 
     conn = sqlite3.connect("food.db")
 
