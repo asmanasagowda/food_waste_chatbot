@@ -5,6 +5,7 @@ app = Flask(__name__)
 
 # Create Database
 def create_database():
+
     conn = sqlite3.connect("food.db")
 
     conn.execute("""
@@ -86,6 +87,9 @@ def chat():
     elif "food" in message:
         reply = "We connect food donors with NGOs."
 
+    elif "rice" in message:
+        reply = "Rice donation is available."
+
     else:
         reply = "Sorry, I didn't understand."
 
@@ -108,17 +112,30 @@ def donor():
         conn = sqlite3.connect("food.db")
 
         conn.execute("""
-        INSERT INTO donors
-        (name, food, quantity, category, location, phone, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (name, food, quantity, category, location, phone, "Available"))
+            INSERT INTO donors
+            (name, food, quantity, category,
+             location, phone, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            name,
+            food,
+            quantity,
+            category,
+            location,
+            phone,
+            "Available"
+        ))
 
         conn.commit()
         conn.close()
 
         return """
         <h2>Food Donation Registered Successfully!</h2>
-        <a href='/donations'>View Donations</a><br><br>
+
+        <a href='/donations'>View Donations</a>
+
+        <br><br>
+
         <a href='/'>Back to Home</a>
         """
 
@@ -129,27 +146,62 @@ def donor():
 @app.route("/donations")
 def donations():
 
-   location = request.args.get("location", "")
-   food = request.args.get("food", "")
+    location = request.args.get("location", "")
+    food = request.args.get("food", "")
 
     conn = sqlite3.connect("food.db")
 
-    if location:
-     cursor = conn.execute("""
-        SELECT id, name, food, quantity, category, location, status
-        FROM donors
-        WHERE location LIKE ?
-    """, ('%' + location + '%',))
+    if location and food:
+
+        cursor = conn.execute("""
+            SELECT id, name, food, quantity,
+                   category, location, status
+            FROM donors
+            WHERE location LIKE ?
+            AND food LIKE ?
+        """, (
+            '%' + location + '%',
+            '%' + food + '%'
+        ))
+
+    elif location:
+
+        cursor = conn.execute("""
+            SELECT id, name, food, quantity,
+                   category, location, status
+            FROM donors
+            WHERE location LIKE ?
+        """, (
+            '%' + location + '%',
+        ))
+
+    elif food:
+
+        cursor = conn.execute("""
+            SELECT id, name, food, quantity,
+                   category, location, status
+            FROM donors
+            WHERE food LIKE ?
+        """, (
+            '%' + food + '%',
+        ))
+
     else:
-     cursor = conn.execute("""
-        SELECT id, name, food, quantity, category, location, status
-        FROM donors
-    """)
+
+        cursor = conn.execute("""
+            SELECT id, name, food, quantity,
+                   category, location, status
+            FROM donors
+        """)
+
     donors = cursor.fetchall()
 
     conn.close()
 
-    return render_template("donations.html", donors=donors)
+    return render_template(
+        "donations.html",
+        donors=donors
+    )
 
 
 # Delete Donation
@@ -159,7 +211,24 @@ def delete_donation(id):
     conn = sqlite3.connect("food.db")
 
     conn.execute(
-        "DELETE FROM donors WHERE id = ?",
+        "DELETE FROM donors WHERE id=?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/donations")
+
+
+# Collect Donation
+@app.route("/collect_donation/<int:id>")
+def collect_donation(id):
+
+    conn = sqlite3.connect("food.db")
+
+    conn.execute(
+        "UPDATE donors SET status='Collected' WHERE id=?",
         (id,)
     )
 
@@ -185,16 +254,27 @@ def register_ngo():
 
         conn.execute("""
             INSERT INTO ngos
-            (ngo_name, contact_person, email, phone, location)
+            (ngo_name, contact_person,
+             email, phone, location)
             VALUES (?, ?, ?, ?, ?)
-        """, (ngo_name, contact_person, email, phone, location))
+        """, (
+            ngo_name,
+            contact_person,
+            email,
+            phone,
+            location
+        ))
 
         conn.commit()
         conn.close()
 
         return """
         <h2>NGO Registered Successfully!</h2>
-        <a href='/ngos'>View Registered NGOs</a><br><br>
+
+        <a href='/ngos'>View Registered NGOs</a>
+
+        <br><br>
+
         <a href='/'>Back to Home</a>
         """
 
@@ -209,26 +289,32 @@ def ngos():
 
     cursor = conn.execute("""
         SELECT id,
-       ngo_name,
-       contact_person,
-       email,
-       phone,
-       location
-FROM ngos
+               ngo_name,
+               contact_person,
+               email,
+               phone,
+               location
+        FROM ngos
     """)
 
     ngos = cursor.fetchall()
 
     conn.close()
 
-    return render_template("ngos.html", ngos=ngos)
+    return render_template(
+        "ngos.html",
+        ngos=ngos
+    )
+
+
+# Delete NGO
 @app.route("/delete_ngo/<int:id>")
 def delete_ngo(id):
 
     conn = sqlite3.connect("food.db")
 
     conn.execute(
-        "DELETE FROM ngos WHERE id = ?",
+        "DELETE FROM ngos WHERE id=?",
         (id,)
     )
 
@@ -236,20 +322,8 @@ def delete_ngo(id):
     conn.close()
 
     return redirect("/ngos")
-@app.route("/collect_donation/<int:id>")
-def collect_donation(id):
 
-    conn = sqlite3.connect("food.db")
 
-    conn.execute(
-        "UPDATE donors SET status='Collected' WHERE id=?",
-        (id,)
-    )
-
-    conn.commit()
-    conn.close()
-
-    return redirect("/donations")
 if __name__ == "__main__":
     create_database()
     app.run(debug=True)
