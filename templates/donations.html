@@ -93,7 +93,17 @@
         <td>{{ donor[3] }}</td>
         <td>{{ donor[4] }}</td>
         <td>{{ donor[5] }}</td>
-        <td>{{ donor[6] }}</td>
+        <td>
+        {% if donor[6] == "Available" %}
+        <span style="color:green;font-weight:bold;">
+        Available
+        </span>
+        {% else %}
+        <span style="color:red;font-weight:bold;">
+        Collected
+        </span>
+        {% endif %}
+        </td>
 
         <td>
             <a
