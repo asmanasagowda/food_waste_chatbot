@@ -323,7 +323,37 @@ def delete_ngo(id):
 
     return redirect("/ngos")
 
+# Admin Dashboard
+@app.route("/admin")
+def admin():
 
+    conn = sqlite3.connect("food.db")
+
+    total_donations = conn.execute(
+        "SELECT COUNT(*) FROM donors"
+    ).fetchone()[0]
+
+    total_ngos = conn.execute(
+        "SELECT COUNT(*) FROM ngos"
+    ).fetchone()[0]
+
+    available = conn.execute(
+        "SELECT COUNT(*) FROM donors WHERE status='Available'"
+    ).fetchone()[0]
+
+    collected = conn.execute(
+        "SELECT COUNT(*) FROM donors WHERE status='Collected'"
+    ).fetchone()[0]
+
+    conn.close()
+
+    return render_template(
+        "admin.html",
+        total_donations=total_donations,
+        total_ngos=total_ngos,
+        available=available,
+        collected=collected
+    )
 if __name__ == "__main__":
     create_database()
     app.run(debug=True)
