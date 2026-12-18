@@ -11,13 +11,15 @@
         }
 
         #chatbox {
-            background: white;
-            width: 500px;
-            margin: 40px auto;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 0 10px gray;
-        }
+    background: white;
+    width: 90%;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px gray;
+    box-sizing: border-box;
+}
 
         #messages {
             height: 250px;
@@ -28,10 +30,26 @@
             padding: 10px;
         }
 
-        input {
-            padding: 10px;
-            width: 65%;
-        }
+       input {
+    padding: 10px;
+    width: 65%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+    #message {
+        width: 75%;
+    }
+
+    #chatbox {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}
 
         button {
             padding: 10px;
@@ -51,6 +69,27 @@
             font-weight: bold;
             margin: 5px;
         }
+        .navbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.navbar a {
+    display: inline-block;
+    padding: 8px 10px;
+    background: #eaf5ea;
+    border-radius: 6px;
+    color: green;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.navbar a:hover {
+    background: #c8e6c9;
+}
     </style>
 </head>
 
@@ -74,15 +113,17 @@
     <h1>{{ ngo_count }}</h1>
 </div>
     <hr>
-
-    <a href="/">Home</a> |
-    <a href="/donor">Donate Food</a> |
-    <a href="/donations">View Donations</a> |
-    <a href="/register_ngo">Register NGO</a> |
-    <a href="/ngos">View NGOs</a> |
-    <a href="/about">About</a> |
-    <a href="/contact">Contact</a> |
+       <nav class="navbar">
+    <a href="/">Home</a>
+    <a href="/donor">Donate Food</a>
+    <a href="/donations">View Donations</a>
+    <a href="/register_ngo">Register NGO</a>
+    <a href="/ngos">View NGOs</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
     <a href="/admin">Admin Dashboard</a>
+    </nav>
+
     <hr>
 
     <p>
