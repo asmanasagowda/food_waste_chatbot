@@ -164,8 +164,11 @@ async function sendMessage() {
 
     let messages = document.getElementById("messages");
 
-    messages.innerHTML +=
-        "<p><b>You:</b> " + message + "</p>";
+let dateTime = new Date().toLocaleString();
+
+messages.innerHTML +=
+    "<p><b>You:</b> " + message +
+    " <small>(" + dateTime + ")</small></p>";
 
     let response = await fetch("/chat", {
         method: "POST",
@@ -179,8 +182,11 @@ async function sendMessage() {
 
     let data = await response.json();
 
-    messages.innerHTML +=
-        "<p><b>Bot:</b> " + data.reply + "</p>";
+   let botDateTime = new Date().toLocaleString();
+
+messages.innerHTML +=
+    "<p><b>Bot:</b> " + data.reply +
+    " <small>(" + botDateTime + ")</small></p>";
 
     input.value = "";
 
