@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#eaf5ea;
+            text-align:center;
+        }
+
+        .card{
+            width:300px;
+            margin:20px auto;
+            padding:20px;
+            background:white;
+            border-radius:10px;
+            box-shadow:0px 0px 10px gray;
+        }
+
+        h1{
+            color:green;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Admin Dashboard</h1>
+
+<div class="card">
+    <h2>Total Donations</h2>
+    <h1>{{ total_donations }}</h1>
+</div>
+
+<div class="card">
+    <h2>Total NGOs</h2>
+    <h1>{{ total_ngos }}</h1>
+</div>
+
+<div class="card">
+    <h2>Available Food</h2>
+    <h1>{{ available }}</h1>
+</div>
+
+<div class="card">
+    <h2>Collected Food</h2>
+    <h1>{{ collected }}</h1>
+</div>
+
+<br>
+
+<a href="/">Back To Home</a>
+
+</body>
+</html>
