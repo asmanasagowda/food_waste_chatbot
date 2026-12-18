@@ -92,6 +92,7 @@
     <th>Category</th>
     <th>Location</th>
     <th>Status</th>
+    <th>Donation Date</th>
     <th>Collect</th>
     <th>Action</th>
 </tr>
@@ -116,6 +117,9 @@
             </span>
         {% endif %}
     </td>
+    <td>
+    {{ donor[7] if donor[7] else "Not recorded" }}
+</td>
 
     <td>
         <a

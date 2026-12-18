@@ -17,7 +17,8 @@ def create_database():
             category TEXT,
             location TEXT,
             phone TEXT,
-            status TEXT DEFAULT 'Available'
+            status TEXT DEFAULT 'Available',
+            donation_date TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
 
@@ -31,7 +32,15 @@ def create_database():
             location TEXT
         )
     """)
+        # Add donation date column to existing database
+    cursor = conn.execute("PRAGMA table_info(donors)")
+    columns = [column[1] for column in cursor.fetchall()]
 
+    if "donation_date" not in columns:
+        conn.execute("""
+            ALTER TABLE donors
+            ADD COLUMN donation_date TEXT
+        """)
     conn.commit()
     conn.close()
 
@@ -112,19 +121,10 @@ def donor():
         conn = sqlite3.connect("food.db")
 
         conn.execute("""
-            INSERT INTO donors
-            (name, food, quantity, category,
-             location, phone, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (
-            name,
-            food,
-            quantity,
-            category,
-            location,
-            phone,
-            "Available"
-        ))
+        INTO donors
+        (name, food, quantity, category, location, phone, status, donation_date)
+        VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        """, (name, food, quantity, category, location, phone, "Available"))
 
         conn.commit()
         conn.close()
@@ -154,8 +154,7 @@ def donations():
     if location and food:
 
         cursor = conn.execute("""
-            SELECT id, name, food, quantity,
-                   category, location, status
+           SELECT id, name, food, quantity, category, location, status, donation_date
             FROM donors
             WHERE location LIKE ?
             AND food LIKE ?
