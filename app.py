@@ -121,9 +121,9 @@ def donor():
         conn = sqlite3.connect("food.db")
 
         conn.execute("""
-        INTO donors
-        (name, food, quantity, category, location, phone, status, donation_date)
-        VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            INSERT INTO donors
+            (name, food, quantity, category, location, phone, status, donation_date)
+            VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
         """, (name, food, quantity, category, location, phone, "Available"))
 
         conn.commit()
@@ -143,6 +143,7 @@ def donor():
 
 
 # View Donations
+# View Donations
 @app.route("/donations")
 def donations():
 
@@ -154,7 +155,8 @@ def donations():
     if location and food:
 
         cursor = conn.execute("""
-           SELECT id, name, food, quantity, category, location, status, donation_date
+            SELECT id, name, food, quantity, category,
+                   location, status, donation_date
             FROM donors
             WHERE location LIKE ?
             AND food LIKE ?
@@ -166,8 +168,8 @@ def donations():
     elif location:
 
         cursor = conn.execute("""
-            SELECT id, name, food, quantity,
-                   category, location, status
+            SELECT id, name, food, quantity, category,
+                   location, status, donation_date
             FROM donors
             WHERE location LIKE ?
         """, (
@@ -177,8 +179,8 @@ def donations():
     elif food:
 
         cursor = conn.execute("""
-            SELECT id, name, food, quantity,
-                   category, location, status
+            SELECT id, name, food, quantity, category,
+                   location, status, donation_date
             FROM donors
             WHERE food LIKE ?
         """, (
@@ -188,8 +190,8 @@ def donations():
     else:
 
         cursor = conn.execute("""
-            SELECT id, name, food, quantity,
-                   category, location, status
+            SELECT id, name, food, quantity, category,
+                   location, status, donation_date
             FROM donors
         """)
 
