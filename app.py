@@ -18,7 +18,9 @@ def create_database():
             location TEXT,
             phone TEXT,
             status TEXT DEFAULT 'Available',
-            donation_date TEXT DEFAULT CURRENT_TIMESTAMP
+            donation_date TEXT DEFAULT CURRENT_TIMESTAMP,
+            available_from TEXT,
+            available_until TEXT
         )
     """)
 
@@ -41,6 +43,21 @@ def create_database():
             ALTER TABLE donors
             ADD COLUMN donation_date TEXT
         """)
+        # Add food availability time columns safely
+    cursor = conn.execute("PRAGMA table_info(donors)")
+    columns = [column[1] for column in cursor.fetchall()]
+
+    if "available_from" not in columns:
+        conn.execute("""
+            ALTER TABLE donors
+            ADD COLUMN available_from TEXT
+        """)
+
+    if "available_until" not in columns:
+        conn.execute("""
+            ALTER TABLE donors
+            ADD COLUMN available_until TEXT
+        """)    
     conn.commit()
     conn.close()
 
@@ -117,14 +134,28 @@ def donor():
         category = request.form["category"]
         location = request.form["location"]
         phone = request.form["phone"]
+        available_from = request.form["available_from"]
+        available_until = request.form["available_until"]
 
         conn = sqlite3.connect("food.db")
 
         conn.execute("""
             INSERT INTO donors
-            (name, food, quantity, category, location, phone, status, donation_date)
-            VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-        """, (name, food, quantity, category, location, phone, "Available"))
+            (name, food, quantity, category, location, phone,
+             status, donation_date, available_from, available_until)
+            VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?)
+        """, (
+            name,
+            food,
+            quantity,
+            category,
+            location,
+            phone,
+            "Available",
+            available_from,
+            available_until
+        ))
+
 
         conn.commit()
         conn.close()
@@ -155,8 +186,9 @@ def donations():
     if location and food:
 
         cursor = conn.execute("""
-            SELECT id, name, food, quantity, category,
-                   location, status, donation_date
+           SELECT id, name, food, quantity, category,
+       location, status, donation_date,
+       available_from, available_until
             FROM donors
             WHERE location LIKE ?
             AND food LIKE ?
@@ -190,10 +222,11 @@ def donations():
     else:
 
         cursor = conn.execute("""
-            SELECT id, name, food, quantity, category,
-                   location, status, donation_date
-            FROM donors
-        """)
+    SELECT id, name, food, quantity, category,
+           location, status, donation_date,
+           available_from, available_until
+    FROM donors
+""")
 
     donors = cursor.fetchall()
 
