@@ -131,11 +131,12 @@
 </td>
 
     <td>
-        <a
-            class="collect-btn"
-            href="/collect_donation/{{ donor[0] }}">
-            Collect
-        </a>
+        
+            <form action="/collect_donation/{{ donor[0] }}" method="POST">
+    <button type="submit" class="collect-btn">
+        Collect
+    </button>
+</form>
     </td>
 
     <td>

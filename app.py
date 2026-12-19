@@ -3,9 +3,9 @@ import sqlite3
 
 app = Flask(__name__)
 
+
 # Create Database
 def create_database():
-
     conn = sqlite3.connect("food.db")
 
     conn.execute("""
@@ -34,18 +34,22 @@ def create_database():
             location TEXT
         )
     """)
-        # Add donation date column to existing database
+
+    # Safely add missing columns to the existing database
     cursor = conn.execute("PRAGMA table_info(donors)")
     columns = [column[1] for column in cursor.fetchall()]
+
+    if "status" not in columns:
+        conn.execute("""
+            ALTER TABLE donors
+            ADD COLUMN status TEXT DEFAULT 'Available'
+        """)
 
     if "donation_date" not in columns:
         conn.execute("""
             ALTER TABLE donors
             ADD COLUMN donation_date TEXT
         """)
-        # Add food availability time columns safely
-    cursor = conn.execute("PRAGMA table_info(donors)")
-    columns = [column[1] for column in cursor.fetchall()]
 
     if "available_from" not in columns:
         conn.execute("""
@@ -57,7 +61,8 @@ def create_database():
         conn.execute("""
             ALTER TABLE donors
             ADD COLUMN available_until TEXT
-        """)    
+        """)
+
     conn.commit()
     conn.close()
 
@@ -65,7 +70,6 @@ def create_database():
 # Home Page
 @app.route("/")
 def home():
-
     conn = sqlite3.connect("food.db")
 
     donation_count = conn.execute(
@@ -85,11 +89,13 @@ def home():
     )
 
 
+# About Page
 @app.route("/about")
 def about():
     return render_template("about.html")
 
 
+# Contact Page
 @app.route("/contact")
 def contact():
     return render_template("contact.html")
@@ -98,10 +104,13 @@ def contact():
 # Chatbot
 @app.route("/chat", methods=["POST"])
 def chat():
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).lower().strip()
 
-    message = request.json["message"].lower()
+    if not message:
+        reply = "Please enter a message."
 
-    if "hello" in message or "hi" in message:
+    elif "hello" in message or message == "hi":
         reply = "Hello! Welcome to Food Donation Chatbot."
 
     elif "donate" in message:
@@ -110,11 +119,11 @@ def chat():
     elif "ngo" in message:
         reply = "NGOs can register and view food donations."
 
+    elif "rice" in message:
+        reply = "You can search for rice donations on the View Donations page."
+
     elif "food" in message:
         reply = "We connect food donors with NGOs."
-
-    elif "rice" in message:
-        reply = "Rice donation is available."
 
     else:
         reply = "Sorry, I didn't understand."
@@ -127,15 +136,24 @@ def chat():
 def donor():
 
     if request.method == "POST":
-
         name = request.form["name"]
         food = request.form["food"]
         quantity = request.form["quantity"]
         category = request.form["category"]
         location = request.form["location"]
         phone = request.form["phone"]
+
         available_from = request.form["available_from"]
         available_until = request.form["available_until"]
+        print("Available From:", available_from)
+        print("Available Until:", available_until)
+
+        if available_until <= available_from:
+            return """
+            <h2>Invalid Availability Time</h2>
+            <p>Available Until must be later than Available From.</p>
+            <a href='/donor'>Back to Registration</a>
+            """, 400
 
         conn = sqlite3.connect("food.db")
 
@@ -156,39 +174,33 @@ def donor():
             available_until
         ))
 
-
         conn.commit()
         conn.close()
 
         return """
         <h2>Food Donation Registered Successfully!</h2>
-
         <a href='/donations'>View Donations</a>
-
         <br><br>
-
         <a href='/'>Back to Home</a>
         """
 
     return render_template("donor.html")
 
 
-# View Donations
-# View Donations
+# View and Search Donations
 @app.route("/donations")
 def donations():
 
-    location = request.args.get("location", "")
-    food = request.args.get("food", "")
+    location = request.args.get("location", "").strip()
+    food = request.args.get("food", "").strip()
 
     conn = sqlite3.connect("food.db")
 
     if location and food:
-
         cursor = conn.execute("""
-           SELECT id, name, food, quantity, category,
-       location, status, donation_date,
-       available_from, available_until
+            SELECT id, name, food, quantity, category,
+                   location, status, donation_date,
+                   available_from, available_until
             FROM donors
             WHERE location LIKE ?
             AND food LIKE ?
@@ -198,54 +210,45 @@ def donations():
         ))
 
     elif location:
-
         cursor = conn.execute("""
             SELECT id, name, food, quantity, category,
-                   location, status, donation_date
+                   location, status, donation_date,
+                   available_from, available_until
             FROM donors
             WHERE location LIKE ?
-        """, (
-            '%' + location + '%',
-        ))
+        """, ('%' + location + '%',))
 
     elif food:
-
         cursor = conn.execute("""
             SELECT id, name, food, quantity, category,
-                   location, status, donation_date
+                   location, status, donation_date,
+                   available_from, available_until
             FROM donors
             WHERE food LIKE ?
-        """, (
-            '%' + food + '%',
-        ))
+        """, ('%' + food + '%',))
 
     else:
-
         cursor = conn.execute("""
-    SELECT id, name, food, quantity, category,
-           location, status, donation_date,
-           available_from, available_until
-    FROM donors
-""")
+            SELECT id, name, food, quantity, category,
+                   location, status, donation_date,
+                   available_from, available_until
+            FROM donors
+        """)
 
     donors = cursor.fetchall()
-
     conn.close()
 
-    return render_template(
-        "donations.html",
-        donors=donors
-    )
+    return render_template("donations.html", donors=donors)
 
 
 # Delete Donation
-@app.route("/delete_donation/<int:id>")
+@app.route("/delete_donation/<int:id>", methods=["POST"])
 def delete_donation(id):
 
     conn = sqlite3.connect("food.db")
 
     conn.execute(
-        "DELETE FROM donors WHERE id=?",
+        "DELETE FROM donors WHERE id = ?",
         (id,)
     )
 
@@ -256,13 +259,13 @@ def delete_donation(id):
 
 
 # Collect Donation
-@app.route("/collect_donation/<int:id>")
+@app.route("/collect_donation/<int:id>", methods=["POST"])
 def collect_donation(id):
 
     conn = sqlite3.connect("food.db")
 
     conn.execute(
-        "UPDATE donors SET status='Collected' WHERE id=?",
+        "UPDATE donors SET status = 'Collected' WHERE id = ?",
         (id,)
     )
 
@@ -277,7 +280,6 @@ def collect_donation(id):
 def register_ngo():
 
     if request.method == "POST":
-
         ngo_name = request.form["ngo_name"]
         contact_person = request.form["contact_person"]
         email = request.form["email"]
@@ -288,8 +290,7 @@ def register_ngo():
 
         conn.execute("""
             INSERT INTO ngos
-            (ngo_name, contact_person,
-             email, phone, location)
+            (ngo_name, contact_person, email, phone, location)
             VALUES (?, ?, ?, ?, ?)
         """, (
             ngo_name,
@@ -304,51 +305,40 @@ def register_ngo():
 
         return """
         <h2>NGO Registered Successfully!</h2>
-
         <a href='/ngos'>View Registered NGOs</a>
-
         <br><br>
-
         <a href='/'>Back to Home</a>
         """
 
     return render_template("ngo.html")
 
 
-# View NGOs
+# View Registered NGOs
 @app.route("/ngos")
 def ngos():
 
     conn = sqlite3.connect("food.db")
 
     cursor = conn.execute("""
-        SELECT id,
-               ngo_name,
-               contact_person,
-               email,
-               phone,
-               location
+        SELECT id, ngo_name, contact_person,
+               email, phone, location
         FROM ngos
     """)
 
     ngos = cursor.fetchall()
-
     conn.close()
 
-    return render_template(
-        "ngos.html",
-        ngos=ngos
-    )
+    return render_template("ngos.html", ngos=ngos)
 
 
 # Delete NGO
-@app.route("/delete_ngo/<int:id>")
+@app.route("/delete_ngo/<int:id>", methods=["POST"])
 def delete_ngo(id):
 
     conn = sqlite3.connect("food.db")
 
     conn.execute(
-        "DELETE FROM ngos WHERE id=?",
+        "DELETE FROM ngos WHERE id = ?",
         (id,)
     )
 
@@ -356,6 +346,7 @@ def delete_ngo(id):
     conn.close()
 
     return redirect("/ngos")
+
 
 # Admin Dashboard
 @app.route("/admin")
@@ -372,11 +363,11 @@ def admin():
     ).fetchone()[0]
 
     available = conn.execute(
-        "SELECT COUNT(*) FROM donors WHERE status='Available'"
+        "SELECT COUNT(*) FROM donors WHERE status = 'Available'"
     ).fetchone()[0]
 
     collected = conn.execute(
-        "SELECT COUNT(*) FROM donors WHERE status='Collected'"
+        "SELECT COUNT(*) FROM donors WHERE status = 'Collected'"
     ).fetchone()[0]
 
     conn.close()
@@ -388,6 +379,10 @@ def admin():
         available=available,
         collected=collected
     )
+
+
+# Start Application
+create_database()
+
 if __name__ == "__main__":
-    create_database()
     app.run(debug=True)
