@@ -211,7 +211,6 @@ def donations():
             SELECT id, name, food, quantity, category,
                    location, status, donation_date,
                    available_from, available_until, phone
-
             FROM donors
             WHERE location LIKE ?
             AND food LIKE ?
@@ -224,7 +223,7 @@ def donations():
         cursor = conn.execute("""
             SELECT id, name, food, quantity, category,
                    location, status, donation_date,
-                   available_from, available_until
+                   available_from, available_until, phone
             FROM donors
             WHERE location LIKE ?
         """, ('%' + location + '%',))
@@ -233,7 +232,7 @@ def donations():
         cursor = conn.execute("""
             SELECT id, name, food, quantity, category,
                    location, status, donation_date,
-                   available_from, available_until
+                   available_from, available_until, phone
             FROM donors
             WHERE food LIKE ?
         """, ('%' + food + '%',))
@@ -242,7 +241,7 @@ def donations():
         cursor = conn.execute("""
             SELECT id, name, food, quantity, category,
                    location, status, donation_date,
-                   available_from, available_until
+                   available_from, available_until, phone
             FROM donors
         """)
 
