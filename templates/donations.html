@@ -95,6 +95,8 @@
     <th>Donation Date</th>
     <th>Available From</th>
     <th>Available Until</th>
+    <th>Contact Number</th>
+
     <th>Collect</th>
     <th>Action</th>
 </tr>
@@ -128,6 +130,13 @@
 
 <td>
     {{ donor[9] | am_pm }}
+</td>
+<td>
+    {% if donor[10] %}
+        ******{{ donor[10][-4:] }}
+    {% else %}
+        Not provided
+    {% endif %}
 </td>
 
     <td>
