@@ -123,11 +123,11 @@
     {{ donor[7] if donor[7] else "Not recorded" }}
 </td>
 <td>
-    {{ donor[8] if donor[8] else "Not recorded" }}
+    {{ donor[8] | am_pm }}
 </td>
 
 <td>
-    {{ donor[9] if donor[9] else "Not recorded" }}
+    {{ donor[9] | am_pm }}
 </td>
 
     <td>

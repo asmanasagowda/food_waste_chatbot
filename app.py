@@ -1,7 +1,17 @@
 from flask import Flask, render_template, request, jsonify, redirect
 import sqlite3
+from datetime import datetime
 
 app = Flask(__name__)
+@app.template_filter("am_pm")
+def format_am_pm(value):
+    if not value:
+        return "Not recorded"
+
+    try:
+        return datetime.strptime(value, "%H:%M").strftime("%I:%M %p")
+    except (ValueError, TypeError):
+        return value
 
 
 # Create Database
